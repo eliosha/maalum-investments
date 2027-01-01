@@ -186,7 +186,7 @@ export function PublicSite({
             alt="Golden hour skyline of Kampala, Uganda"
             className="hero-bg-media"
             fetchPriority="high"
-            decoding="async"
+            decoding="sync"
           />
           <div className="hero-scrim" aria-hidden="true" />
 
@@ -358,8 +358,7 @@ export function PublicSite({
             alt=""
             aria-hidden="true"
             className="parallax-bg-layer"
-            loading="lazy"
-            decoding="async"
+            decoding="sync"
           />
           <div className="parallax-scrim" aria-hidden="true" />
 
@@ -447,8 +446,8 @@ export function PublicSite({
           </div>
         </section>
 
-        {/* ================= UPCOMING GATHERINGS & FORUMS ================= */}
-        <section id="events" className="section">
+        {/* ================= UPCOMING GATHERINGS & FORUMS (DARK HERITAGE NAVY) ================= */}
+        <section id="events" className="section section-dark">
           <div className="container">
             <div className="section-header">
               <span className="section-kicker">Club Calendar</span>
@@ -461,23 +460,12 @@ export function PublicSite({
 
             <div className="card-grid-3">
               {UPCOMING_EVENTS.map((evt) => (
-                <article
-                  key={evt.id}
-                  className="pillar-card"
-                  style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}
-                >
+                <article key={evt.id} className="event-card-dark">
                   <div>
-                    <span className="badge badge-gold">{evt.audience}</span>
+                    <span className="badge badge-gold-dark">{evt.audience}</span>
                   </div>
                   <h3>{evt.title}</h3>
-                  <p
-                    style={{
-                      fontSize: '0.9rem',
-                      fontWeight: 600,
-                      color: 'var(--navy-900)',
-                      marginBlockEnd: 0,
-                    }}
-                  >
+                  <p className="event-date">
                     <Calendar
                       size={15}
                       aria-hidden="true"
@@ -485,7 +473,7 @@ export function PublicSite({
                     />
                     {evt.dateLabel}
                   </p>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--muted)', marginBlockEnd: 0 }}>
+                  <p className="event-loc">
                     <Building2
                       size={15}
                       aria-hidden="true"
@@ -493,13 +481,11 @@ export function PublicSite({
                     />
                     {evt.location}
                   </p>
-                  <p style={{ fontSize: '0.92rem', color: 'var(--muted)', flexGrow: 1, marginBlockEnd: 0 }}>
-                    {evt.description}
-                  </p>
-                  <div style={{ marginBlockStart: '0.45rem' }}>
+                  <p className="event-desc">{evt.description}</p>
+                  <div style={{ marginBlockStart: '0.5rem' }}>
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-outline-light btn-sm"
                       onClick={() => {
                         setRsvpEvent(evt);
                         setRsvpName('');

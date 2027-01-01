@@ -680,6 +680,100 @@ a {
   border-block: 1px solid var(--border);
 }
 
+/* Dark Heritage Navy Contrast Section (Club Calendar) */
+.section-dark {
+  background:
+    radial-gradient(ellipse 60% 70% at 88% 12%, rgba(176, 141, 87, 0.2), transparent 65%),
+    radial-gradient(ellipse 50% 60% at 10% 90%, rgba(53, 103, 166, 0.22), transparent 65%),
+    linear-gradient(160deg, var(--navy-950) 0%, #142a4b 55%, var(--navy-950) 100%);
+  color: #edf2f9;
+  border-block: 2px solid var(--gold-600);
+}
+
+.section-dark .section-kicker {
+  color: #f0cf90;
+}
+
+.section-dark .section-header h2 {
+  color: #ffffff;
+}
+
+.section-dark .section-header p {
+  color: #cfdbf0;
+}
+
+.event-card-dark {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-block-start: 3px solid var(--gold-500);
+  border-radius: 16px;
+  padding: 1.55rem 1.45rem;
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card-dark:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(230, 192, 120, 0.55);
+  box-shadow: 0 14px 32px rgba(6, 14, 28, 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .event-card-dark {
+    transition: transform 0.22s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .event-card-dark:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.event-card-dark h3 {
+  color: #ffffff;
+  font-size: 1.15rem;
+  margin-block: 0.1rem 0;
+}
+
+.event-card-dark .event-date {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f4dca8;
+  margin-block-end: 0;
+}
+
+.event-card-dark .event-loc {
+  font-size: 0.88rem;
+  color: #c9d7ec;
+  margin-block-end: 0;
+}
+
+.event-card-dark .event-desc {
+  font-size: 0.92rem;
+  color: #dce5f4;
+  flex-grow: 1;
+  margin-block-end: 0;
+}
+
+.badge-gold-dark {
+  background: rgba(176, 141, 87, 0.22);
+  color: #f6e1b8;
+  border: 1px solid rgba(224, 188, 120, 0.55);
+}
+
+.btn-outline-light {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(244, 220, 168, 0.72);
+}
+
+.btn-outline-light:hover:not(:disabled) {
+  background: var(--gold-600);
+  border-color: var(--gold-600);
+  color: #ffffff;
+}
+
 .section-header {
   max-inline-size: 64ch;
   margin-block-end: 2rem;
