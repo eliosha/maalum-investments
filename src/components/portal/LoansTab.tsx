@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Check, PlusCircle, X } from 'lucide-react';
 import type { InquiryApplication, LoanRecord, Member } from '../../types';
-import { calculateLoanTotals, formatShortDate, formatUGX } from '../../utils/format';
+import { calculateLoanTotals, formatShortDate, formatUGX, formatUGXCompact } from '../../utils/format';
 import { ModalDialog } from '../ModalDialog';
 
 interface LoansTabProps {
@@ -35,6 +35,16 @@ export function LoansTab({
 
   const canManageLoans = activeOfficer.permissions.manageLoans;
   const canApprove = activeOfficer.permissions.approveApplications;
+
+  const totalDisbursed = loans.reduce((sum, l) => sum + l.principal, 0);
+  const totalInterestExpected = loans.reduce(
+    (sum, l) => sum + calculateLoanTotals(l.principal, l.interestRatePercent).expectedInterest,
+    0
+  );
+  const totalRepayableAll = totalDisbursed + totalInterestExpected;
+  const totalCollectedAll = loans.reduce((sum, l) => sum + l.amountRepaid, 0);
+  const overallRecoveryPct =
+    totalRepayableAll > 0 ? Math.round((totalCollectedAll / totalRepayableAll) * 100) : 100;
 
   const parsedPrincipal = Number(principalInput.replace(/[^0-9]/g, '')) || 0;
   const parsedRate = Number(rateInput) || 0;
@@ -103,6 +113,45 @@ export function LoansTab({
           Record New Loan
         </button>
       </div>
+
+      {/* Visual Loan Book Health Strip */}
+      <section className="viz-grid-3" aria-label="Loan book summary">
+        <div className="viz-card" style={{ gap: '0.45rem' }}>
+          <div className="viz-card-head">
+            <span className="viz-card-title">Total Principal Disbursed</span>
+            <span className="badge badge-navy">{loans.length} facilities</span>
+          </div>
+          <div className="viz-big-num">{formatUGXCompact(totalDisbursed)}</div>
+          <div className="viz-subline">
+            Expected interest return: <strong>+{formatUGXCompact(totalInterestExpected)}</strong>
+          </div>
+        </div>
+
+        <div className="viz-card" style={{ gap: '0.5rem' }}>
+          <div className="viz-card-head">
+            <span className="viz-card-title">Overall Repayment Recovery</span>
+            <span className="viz-delta-pill">{overallRecoveryPct}% recovered</span>
+          </div>
+          <div className="viz-big-num">{formatUGXCompact(totalCollectedAll)}</div>
+          <div className="inline-progress-track">
+            <div className="inline-progress-fill success" style={{ width: `${overallRecoveryPct}%` }} />
+          </div>
+        </div>
+
+        <div className="viz-card" style={{ gap: '0.45rem' }}>
+          <div className="viz-card-head">
+            <span className="viz-card-title">Incoming Web Queue</span>
+            <span className="badge badge-gold">Live sync</span>
+          </div>
+          <div className="viz-big-num">
+            {applications.filter((a) => a.status === 'Pending Review').length} Pending
+          </div>
+          <div className="viz-subline">
+            {loans.filter((l) => l.status === 'Overdue').length} overdue ·{' '}
+            {loans.filter((l) => l.status === 'Cleared').length} cleared in full
+          </div>
+        </div>
+      </section>
 
       {/* Incoming Public Website Applications */}
       <div
@@ -219,6 +268,7 @@ export function LoansTab({
                 l.interestRatePercent
               );
               const balance = Math.max(0, totalRepayable - l.amountRepaid);
+              const repaidPct = Math.min(100, Math.round((l.amountRepaid / totalRepayable) * 100));
               return (
                 <tr key={l.id}>
                   <th>
@@ -240,9 +290,23 @@ export function LoansTab({
                     </div>
                   </td>
                   <td data-label="Balance" className="tabular" style={{ fontWeight: 700 }}>
-                    {formatUGX(balance)}
-                    <div style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--muted)' }}>
-                      Paid: {formatUGX(l.amountRepaid)}
+                    <div className="inline-progress-wrap">
+                      <div>{formatUGX(balance)}</div>
+                      <div className="inline-progress-track">
+                        <div
+                          className={`inline-progress-fill${
+                            l.status === 'Cleared'
+                              ? ' success'
+                              : l.status === 'Overdue'
+                                ? ' danger'
+                                : ''
+                          }`}
+                          style={{ width: `${repaidPct}%` }}
+                        />
+                      </div>
+                      <div style={{ fontSize: '0.76rem', fontWeight: 500, color: 'var(--muted)' }}>
+                        {repaidPct}% repaid ({formatUGXCompact(l.amountRepaid)})
+                      </div>
                     </div>
                   </td>
                   <td data-label="Status">

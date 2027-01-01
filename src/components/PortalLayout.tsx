@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Archive,
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { getTimeGreeting } from '../utils/format';
 import type {
   ArchiveEntry,
   AuditLogEntry,
@@ -90,6 +91,12 @@ export function PortalLayout({
 }: PortalLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [statementMemberId, setStatementMemberId] = useState(members[0]?.id ?? 'M-001');
+  const [greetingText, setGreetingText] = useState(() => getTimeGreeting());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setGreetingText(getTimeGreeting()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const activeOfficer = members.find((m) => m.id === activeOfficerId) ?? members[0];
   const pendingCount = applications.filter((a) => a.status === 'Pending Review').length;
@@ -176,46 +183,52 @@ export function PortalLayout({
       </aside>
 
       <div className="portal-main">
-        <header className="portal-topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm mobile-nav-toggle"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open portal navigation"
-            >
-              <Menu size={18} aria-hidden="true" />
-              Menu
-            </button>
-
-            <div className="officer-switcher">
-              <label htmlFor="active-officer-select">Viewing Portal As:</label>
-              <select
-                id="active-officer-select"
-                value={activeOfficer.id}
-                onChange={(e) => onChangeOfficer(e.target.value)}
+        {activeTab !== 'overview' ? (
+          <header className="portal-topbar">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm mobile-nav-toggle"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open portal navigation"
               >
-                {members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name} — {m.role}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+                <Menu size={18} aria-hidden="true" />
+                Menu
+              </button>
 
-          <div className="header-actions">
-            <button
-              type="button"
-              className="text-scale-btn"
-              aria-pressed={largeText}
-              onClick={onToggleLargeText}
-            >
-              <Type size={16} aria-hidden="true" />
-              {largeText ? 'Large Text: On' : 'Large Text'}
-            </button>
-          </div>
-        </header>
+              <span className="portal-topbar-greeting">
+                {greetingText}, <strong>{activeOfficer.name.split(' ')[0]}</strong>
+              </span>
+
+              <div className="officer-switcher">
+                <label htmlFor="active-officer-select">Viewing Portal As:</label>
+                <select
+                  id="active-officer-select"
+                  value={activeOfficer.id}
+                  onChange={(e) => onChangeOfficer(e.target.value)}
+                >
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} — {m.role}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="header-actions">
+              <button
+                type="button"
+                className="text-scale-btn"
+                aria-pressed={largeText}
+                onClick={onToggleLargeText}
+              >
+                <Type size={16} aria-hidden="true" />
+                {largeText ? 'Large Text: On' : 'Large Text'}
+              </button>
+            </div>
+          </header>
+        ) : null}
 
         <main className="portal-content">
           {!activeOfficer.permissions.viewOverview && activeTab !== 'roles' ? (
@@ -247,6 +260,10 @@ export function PortalLayout({
               applications={applications}
               assets={assets}
               auditLogs={auditLogs}
+              largeText={largeText}
+              onToggleLargeText={onToggleLargeText}
+              onChangeOfficer={onChangeOfficer}
+              onOpenMobileNav={() => setMobileMenuOpen(true)}
               onLogAction={onLogAction}
               onNavigateTab={(tab) => onChangeTab(tab as PortalTabId)}
             />

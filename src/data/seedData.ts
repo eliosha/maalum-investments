@@ -474,6 +474,60 @@ export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
   },
 ];
 
+export interface MonthlySeriesPoint {
+  month: string;
+  capitalM: number;
+  yieldM: number;
+  repaymentsM: number;
+  activityScore: number;
+}
+
+export const FINANCIAL_HISTORY_BY_YEAR: Record<'2026' | '2025', {
+  targetCapitalUgx: number;
+  yoyGrowthPercent: number;
+  yieldDeltaPercent: number;
+  series: MonthlySeriesPoint[];
+}> = {
+  '2026': {
+    targetCapitalUgx: 300_000_000,
+    yoyGrowthPercent: 12.4,
+    yieldDeltaPercent: 14.2,
+    series: [
+      { month: 'Jan', capitalM: 214.0, yieldM: 1.9, repaymentsM: 1.6, activityScore: 46 },
+      { month: 'Feb', capitalM: 217.5, yieldM: 2.1, repaymentsM: 1.8, activityScore: 52 },
+      { month: 'Mar', capitalM: 221.2, yieldM: 2.2, repaymentsM: 2.4, activityScore: 68 },
+      { month: 'Apr', capitalM: 223.8, yieldM: 2.3, repaymentsM: 2.0, activityScore: 61 },
+      { month: 'May', capitalM: 227.4, yieldM: 2.4, repaymentsM: 2.3, activityScore: 72 },
+      { month: 'Jun', capitalM: 230.1, yieldM: 2.5, repaymentsM: 2.8, activityScore: 84 },
+      { month: 'Jul', capitalM: 232.9, yieldM: 2.4, repaymentsM: 2.2, activityScore: 64 },
+      { month: 'Aug', capitalM: 235.6, yieldM: 2.6, repaymentsM: 2.7, activityScore: 79 },
+      { month: 'Sep', capitalM: 238.4, yieldM: 2.7, repaymentsM: 3.1, activityScore: 88 },
+      { month: 'Oct', capitalM: 240.9, yieldM: 2.8, repaymentsM: 2.9, activityScore: 83 },
+      { month: 'Nov', capitalM: 243.2, yieldM: 2.9, repaymentsM: 3.4, activityScore: 95 },
+      { month: 'Dec', capitalM: 245.6, yieldM: 3.1, repaymentsM: 3.2, activityScore: 91 },
+    ],
+  },
+  '2025': {
+    targetCapitalUgx: 240_000_000,
+    yoyGrowthPercent: 9.8,
+    yieldDeltaPercent: 10.6,
+    series: [
+      { month: 'Jan', capitalM: 192.0, yieldM: 1.5, repaymentsM: 1.2, activityScore: 42 },
+      { month: 'Feb', capitalM: 194.2, yieldM: 1.6, repaymentsM: 1.4, activityScore: 49 },
+      { month: 'Mar', capitalM: 196.8, yieldM: 1.7, repaymentsM: 1.5, activityScore: 54 },
+      { month: 'Apr', capitalM: 198.5, yieldM: 1.8, repaymentsM: 1.9, activityScore: 63 },
+      { month: 'May', capitalM: 200.4, yieldM: 1.8, repaymentsM: 1.7, activityScore: 58 },
+      { month: 'Jun', capitalM: 203.0, yieldM: 2.0, repaymentsM: 2.1, activityScore: 71 },
+      { month: 'Jul', capitalM: 205.2, yieldM: 1.9, repaymentsM: 1.8, activityScore: 62 },
+      { month: 'Aug', capitalM: 207.1, yieldM: 2.1, repaymentsM: 2.0, activityScore: 69 },
+      { month: 'Sep', capitalM: 209.4, yieldM: 2.1, repaymentsM: 2.3, activityScore: 76 },
+      { month: 'Oct', capitalM: 210.8, yieldM: 2.2, repaymentsM: 2.2, activityScore: 74 },
+      { month: 'Nov', capitalM: 212.1, yieldM: 2.3, repaymentsM: 2.5, activityScore: 84 },
+      { month: 'Dec', capitalM: 213.6, yieldM: 2.4, repaymentsM: 2.6, activityScore: 87 },
+    ],
+  },
+};
+
 export const UPCOMING_EVENTS: ClubEvent[] = [
   {
     id: 'EVT-1',

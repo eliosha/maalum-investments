@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Mail, Search, UserPlus } from 'lucide-react';
 import type { Member } from '../../types';
 import { ROLE_PRESETS } from '../../data/seedData';
-import { formatUGX } from '../../utils/format';
+import { formatUGX, formatUGXCompact } from '../../utils/format';
 import { ModalDialog } from '../ModalDialog';
 
 interface MembersTabProps {
@@ -33,6 +33,12 @@ export function MembersTab({
   const [youthEngaged, setYouthEngaged] = useState(true);
 
   const canManageMembers = activeOfficer.permissions.manageMembers;
+
+  const totalCapital = members.reduce((sum, m) => sum + m.totalContribution, 0);
+  const maxContrib = Math.max(...members.map((m) => m.totalContribution), 1);
+  const youthCount = members.filter((m) => m.youthEngaged).length;
+  const youthPct = members.length > 0 ? Math.round((youthCount / members.length) * 100) : 0;
+  const seniorCount = members.filter((m) => m.status === 'Senior Fellow').length;
 
   const filtered = members.filter((m) => {
     const matchesStatus = statusFilter === 'All' || m.status === statusFilter;
@@ -102,6 +108,45 @@ export function MembersTab({
           Add New Member
         </button>
       </div>
+
+      {/* Visual Member Summary Strip */}
+      <section className="viz-grid-3" aria-label="Membership visual summary">
+        <div className="viz-card" style={{ gap: '0.45rem' }}>
+          <div className="viz-card-head">
+            <span className="viz-card-title">Total Member Equity</span>
+            <span className="badge badge-navy">{members.length} members</span>
+          </div>
+          <div className="viz-big-num">{formatUGXCompact(totalCapital)}</div>
+          <div className="viz-subline">
+            Avg. {formatUGXCompact(Math.round(totalCapital / Math.max(1, members.length)))} per member
+          </div>
+        </div>
+
+        <div className="viz-card" style={{ gap: '0.5rem' }}>
+          <div className="viz-card-head">
+            <span className="viz-card-title">Club Maalum Youth Continuity</span>
+            <span className="viz-delta-pill">{youthPct}% engaged</span>
+          </div>
+          <div className="viz-big-num">
+            {youthCount} / {members.length} Families
+          </div>
+          <div className="inline-progress-track">
+            <div className="inline-progress-fill success" style={{ width: `${youthPct}%` }} />
+          </div>
+        </div>
+
+        <div className="viz-card" style={{ gap: '0.45rem' }}>
+          <div className="viz-card-head">
+            <span className="viz-card-title">Generation Balance</span>
+            <span className="badge badge-gold">60+ &amp; Youth</span>
+          </div>
+          <div className="viz-big-num">{seniorCount} Senior Fellows</div>
+          <div className="viz-subline">
+            {members.filter((m) => m.status === 'Active').length} Active ·{' '}
+            {members.filter((m) => m.status === 'Youth Associate').length} Youth Associate
+          </div>
+        </div>
+      </section>
 
       {/* Filter & Search Bar */}
       <search className="card" style={{ padding: '1rem 1.15rem' }}>
@@ -188,9 +233,20 @@ export function MembersTab({
                   </span>
                 </td>
                 <td data-label="Contributions" className="tabular" style={{ fontWeight: 700 }}>
-                  {formatUGX(m.totalContribution)}
-                  <div style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--muted)' }}>
-                    {formatUGX(m.monthlyContribution)}/mo
+                  <div className="inline-progress-wrap">
+                    <div>{formatUGX(m.totalContribution)}</div>
+                    <div className="inline-progress-track">
+                      <div
+                        className="inline-progress-fill"
+                        style={{
+                          width: `${Math.max(12, Math.round((m.totalContribution / maxContrib) * 100))}%`,
+                        }}
+                      />
+                    </div>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--muted)' }}>
+                      {formatUGX(m.monthlyContribution)}/mo ·{' '}
+                      {Math.round((m.totalContribution / Math.max(1, totalCapital)) * 100)}% share
+                    </div>
                   </div>
                 </td>
                 <td data-label="Est. Yield" className="tabular" style={{ color: 'var(--success-fg)', fontWeight: 600 }}>
